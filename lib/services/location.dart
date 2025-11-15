@@ -20,6 +20,3 @@ class Location {
   }
 }
 
-      //   double temperature = decodedData['main']['temp'];
-      // int condition = decodedData['weather'][0]['description'];
-      // String cityName = decodedData['name'];

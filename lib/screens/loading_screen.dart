@@ -39,6 +39,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => LocationScreen(
+          locationweather: weatherData,
         ),
       ),
     );
