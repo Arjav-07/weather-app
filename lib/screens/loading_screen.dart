@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:weather_app/screens/location_screen.dart';
 import 'package:weather_app/services/location.dart';
-import 'dart:convert';
+import 'package:weather_app/services/networking.dart';
+
+const apiKey = '06bae21ec1118873a18461ea5d5229c5';
 
 class LoadingScreen extends StatefulWidget {
   @override
@@ -9,48 +11,41 @@ class LoadingScreen extends StatefulWidget {
 }
 
 class _LoadingScreenState extends State<LoadingScreen> {
+  late double latitude;
+  late double longitude;
   @override
   void initState() {
     super.initState();
-    getlocation();
-    print('this line of code is triggered');
+    getlocationadata();
     getdata();
   }
 
-  void getlocation() async {
+  void getlocationadata() async {
     Location location = Location();
-    await location.getCurrentLocation();  // Wait for location
-    print(location.latitude);
-    print(location.longitude);
+    await location.getCurrentLocation(); // Wait for location
+    latitude = location.latitude!;
+    longitude = location.longitude!;
+    NetworkHelper networkHelper = NetworkHelper(
+      'https://api.openweathermap.org/data/2.5/weather?lat=$latitude&lon=$longitude&appid=$apiKey&units=metric',
+    );
 
-  }
-
-  void getdata () async {
-    http.Response response = await http.get(Uri.parse('https://samples.openweathermap.org/data/2.5/weather?lat=35&lon=139&appid=bb6907d28e10d714a6e88b30761afe22'));
-    if (response.statusCode == 200) {
-      String data = response.body;
-      print(data);
-
-      var decodedData = jsonDecode(data);
-      
-      double temperature = decodedData['main']['temp'];
-      int condition = decodedData['weather'][0]['description'];
-      String cityName = decodedData['name'];
-      print(temperature);
-      print(condition);
-      print(cityName);
-    } else {
-      print(response.statusCode);
-    }
-  }
- 
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
+    var weatherData = await networkHelper.getData();
+    Navigator.pushNamed(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return LocationScreen();
+        },
+      ).toString(),
     );
   }
+
+  void getdata() async {}
+
+
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(body: Center(child: CircularProgressIndicator()));
+}
 }
