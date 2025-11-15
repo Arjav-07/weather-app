@@ -1,4 +1,3 @@
-import 'package:weather_app/services/location.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -7,18 +6,14 @@ class NetworkHelper {
 
   final String url;
 
-  Future getData() async {
+  Future<dynamic> getData() async {
     http.Response response = await http.get(Uri.parse(url));
 
-     
     if (response.statusCode == 200) {
-      
-      String data = response.body;
-       var decodedData = jsonDecode(data);
-      return jsonDecode(data);
-      
+      return jsonDecode(response.body);
     } else {
-      print(response.statusCode);
+      print('Error: ${response.statusCode}');
+      return null; // Prevent crashes
     }
   }
 }
