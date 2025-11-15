@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:weather_app/services/weather.dart';
 import 'package:weather_app/utilities/constants.dart';
 
 class LocationScreen extends StatefulWidget {
-
-final locationweather;
+  final locationweather;
 
   LocationScreen({this.locationweather});
 
@@ -12,10 +12,11 @@ final locationweather;
 }
 
 class _LocationScreenState extends State<LocationScreen> {
-
+  WeatherModel weather = WeatherModel();
   late double temperature;
-  late int condition;
+  late String weatherIcon;
   late String cityName;
+  late String weatherMessage;
 
   @override
   void initState() {
@@ -24,14 +25,14 @@ class _LocationScreenState extends State<LocationScreen> {
     updateUI(widget.locationweather);
   }
 
-  void updateUI(dynamic weatherData) {      
+  void updateUI(dynamic weatherData) {
+    setState(() {
       temperature = weatherData['main']['temp'];
-      condition = weatherData['weather'][0]['id'];
+      var condition = weatherData['weather'][0]['id'];
       cityName = weatherData['name'];
-
-    print(temperature);
-    print(condition);
-    print(cityName);
+      weatherIcon = weather.getWeatherIcon(condition);
+      weatherMessage = weather.getMessage(temperature.toInt());
+    });
   }
 
   @override
@@ -43,7 +44,9 @@ class _LocationScreenState extends State<LocationScreen> {
             image: AssetImage('images/location_background.jpg'),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
-                Colors.white.withOpacity(0.8), BlendMode.dstATop),
+              Colors.white.withOpacity(0.8),
+              BlendMode.dstATop,
+            ),
           ),
         ),
         constraints: BoxConstraints.expand(),
@@ -57,17 +60,11 @@ class _LocationScreenState extends State<LocationScreen> {
                 children: <Widget>[
                   TextButton(
                     onPressed: () {},
-                    child: Icon(
-                      Icons.near_me,
-                      size: 50.0,
-                    ),
+                    child: Icon(Icons.near_me, size: 50.0),
                   ),
                   TextButton(
                     onPressed: () {},
-                    child: Icon(
-                      Icons.location_city,
-                      size: 50.0,
-                    ),
+                    child: Icon(Icons.location_city, size: 50.0),
                   ),
                 ],
               ),
@@ -79,17 +76,14 @@ class _LocationScreenState extends State<LocationScreen> {
                       temperature.toInt().toString() + '°',
                       style: kTempTextStyle,
                     ),
-                    Text(
-                      '☀️',
-                      style: kConditionTextStyle,
-                    ),
+                    Text(weatherIcon, style: kConditionTextStyle),
                   ],
                 ),
               ),
               Padding(
                 padding: EdgeInsets.only(right: 15.0),
                 child: Text(
-                  "It's 🍦 time in $cityName!",
+                  "$weatherMessage in $cityName!",
                   textAlign: TextAlign.right,
                   style: kMessageTextStyle,
                 ),
